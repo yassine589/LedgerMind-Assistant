@@ -19,11 +19,15 @@ import {
 import { accessState, isParcoursDone, landingPathFor } from "@/lib/entitlements";
 import { consumePremiumPending, getPlan } from "@/lib/plan";
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { Wordmark } from "@/components/lm/Logo";
 import { AiMediaBadge } from "@/components/lm/AiLabel";
 =======
 import { AnimatedWordmark, Mark } from "@/components/lm/Logo";
 >>>>>>> 797a4ca96b2e353ff29af84a57bcaf161c2e7a16
+=======
+import { AnimatedWordmark, Mark } from "@/components/lm/Logo";
+>>>>>>> 6f20e2b4e071b4498dc96f04fbc40632a50ad627
 import { cn } from "@/lib/utils";
 
 type Mode = "login" | "signup";
@@ -132,6 +136,7 @@ export function AuthPage() {
           </Link>
 
 <<<<<<< HEAD
+<<<<<<< HEAD
         {/*
           Le visuel occupe tout le panneau en position absolue : on ne peut pas l'envelopper
           dans `AiVisual` sans casser la mise en page. `z-10` place l'étiquette au-dessus du
@@ -143,6 +148,8 @@ export function AuthPage() {
           <Wordmark onInk />
         </Link>
 =======
+=======
+>>>>>>> 6f20e2b4e071b4498dc96f04fbc40632a50ad627
           <div className="my-auto flex flex-col items-center py-8 text-center">
             <div
               className={cn(
@@ -160,7 +167,10 @@ export function AuthPage() {
                   </span>
                 </span>
               </div>
+<<<<<<< HEAD
 >>>>>>> 797a4ca96b2e353ff29af84a57bcaf161c2e7a16
+=======
+>>>>>>> 6f20e2b4e071b4498dc96f04fbc40632a50ad627
 
               <div aria-hidden className="lm-auth-orbit-track lm-auth-orbit-track--calculator">
                 <span className="lm-auth-orbit-ring" />
