@@ -378,7 +378,7 @@ function JourneyMap({
             if (onExpand && !(event.target as HTMLElement).closest("button")) onExpand();
           }}
         >
-        <div className="relative h-[500px]" style={{ width }}>
+        <div className="relative h-[545px]" style={{ width }}>
           <div aria-hidden className="absolute left-10 top-8 size-32 rounded-full border-[22px] border-info/15" />
           <div aria-hidden className="absolute bottom-8 right-20 size-40 rounded-full border-[30px] border-accent/15" />
           <div
@@ -394,7 +394,7 @@ function JourneyMap({
           <svg
             aria-hidden
             className="absolute inset-0 size-full overflow-visible"
-            viewBox={`0 0 ${width} 500`}
+            viewBox={`0 0 ${width} 545`}
             preserveAspectRatio="none"
           >
             <path d={path} fill="none" stroke="var(--ink)" strokeOpacity="0.16" strokeWidth="72" strokeLinecap="round" />
@@ -468,25 +468,53 @@ function JourneyMap({
                     {isDone ? <Check className="size-5" /> : String(index + 1).padStart(2, "0")}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(step.id)}
+                  {/* Carte du jalon : un conteneur, pas un bouton — la coche est une action à
+                      part entière et un bouton ne peut pas en contenir un autre. */}
+                  <div
                     className={cn(
                       "absolute z-10 w-[210px] rounded-2xl border bg-card/95 p-3.5 text-left shadow-soft backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:border-primary/40",
                       isSelected ? "border-accent shadow-lift" : "border-border",
                     )}
-                    style={{ left: x - 105, top: aboveRoad ? y - 150 : y + 50 }}
+                    style={{ left: x - 105, top: aboveRoad ? y - 165 : y + 50 }}
+                    onClick={(event) => event.stopPropagation()}
                   >
-                    <span className="rule-label text-muted-foreground">
-                      {PHASE_META[step.phase ?? "preparer"]?.label ?? "Étape"} · {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="mt-1.5 line-clamp-3 block text-sm font-semibold leading-snug">
-                      {stripEmoji(step.titre ?? "")}
-                    </span>
-                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-accent-ink">
-                      Voir l'action <ArrowRight className="size-3" />
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(step.id)}
+                      className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    >
+                      <span className="rule-label text-muted-foreground">
+                        {PHASE_META[step.phase ?? "preparer"]?.label ?? "Étape"} · {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="mt-1.5 line-clamp-3 block text-sm font-semibold leading-snug">
+                        {stripEmoji(step.titre ?? "")}
+                      </span>
+                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-accent-ink">
+                        Voir l'action <ArrowRight className="size-3" />
+                      </span>
+                    </button>
+                    {/* Cocher depuis la carte elle-même : le panneau de détail est sous une carte
+                        de 500 px, l'y renvoyer rendait le geste introuvable. */}
+                    {onToggle && (
+                      <button
+                        type="button"
+                        onClick={() => onToggle(step.id)}
+                        aria-pressed={isDone}
+                        className={cn(
+                          "mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                          isDone
+                            ? "border-success/40 bg-success/10 text-success-ink hover:bg-success/20"
+                            : "border-border bg-background/70 text-muted-foreground hover:border-success/50 hover:text-success-ink",
+                        )}
+                      >
+                        {isDone ? (
+                          <><CheckCircle2 className="size-3.5" /> Faite</>
+                        ) : (
+                          <><Check className="size-3.5" /> Marquer comme faite</>
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -749,19 +777,21 @@ export function RoadmapView({
   );
 }
 
-/** Vue de progression en lecture seule — « où en suis-je dans ma feuille de route ? »
+/** Vue de progression allégée — « où en suis-je dans ma feuille de route ? »
  *
- * Contrairement à `RoadmapView`, aucune étape ne se coche ici et rien ne se télécharge : cette
- * vue sert à visualiser l'avancement (déjà géré depuis la conversation ou la page résultat elle-
- * même), pas à le modifier. Les étapes s'alignent dans leur ordre, chacune portant une barre
- * verticale — verte si faite, neutre sinon — à côté de son nom.
+ * Contrairement à `RoadmapView`, ni bandeau de régime, ni seuils, ni export : cette vue sert à
+ * suivre l'avancement. Elle reste cochable dès que `onToggle` est fourni — l'utilisateur qui
+ * ouvre sa feuille de route pour la parcourir est précisément celui qui vient d'accomplir une
+ * étape, lui interdire de la cocher ici l'obligeait à repasser par la conversation.
  */
 export function RoadmapStepper({
   roadmap,
   checked = {},
+  onToggle,
 }: {
   roadmap: Roadmap;
   checked?: Record<string, boolean>;
+  onToggle?: (id: string) => void;
 }) {
   const etapes = roadmap.etapes ?? [];
   const done = etapes.filter((e) => checked[e.id]).length;
@@ -778,7 +808,7 @@ export function RoadmapStepper({
           <ProgressRing done={done} total={etapes.length} />
         </div>
       </div>
-      <JourneyMap etapes={etapes} checked={checked} />
+      <JourneyMap etapes={etapes} checked={checked} onToggle={onToggle} />
     </div>
   );
 }

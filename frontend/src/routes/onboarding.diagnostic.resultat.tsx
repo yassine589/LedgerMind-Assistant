@@ -11,7 +11,7 @@ import {
   type SessionDetail,
   type UserProfile,
 } from "@/lib/api";
-import { fetchRoadmapState } from "@/lib/guidance-api";
+import { fetchRoadmapState, saveRoadmapState } from "@/lib/guidance-api";
 
 export const Route = createFileRoute("/onboarding/diagnostic/resultat")({
   validateSearch: (search: Record<string, unknown>): { session?: string } => ({
@@ -121,6 +121,7 @@ function ResultatPage() {
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     const cached = loadCachedDiagnosticResult();
@@ -152,6 +153,21 @@ function ResultatPage() {
         setError(e instanceof Error ? e.message : "Erreur de chargement");
       });
   }, [sessionFromUrl]);
+
+  /** Coche optimiste puis persistance serveur, comme dans la conversation : la progression est
+   *  la même donnée d'un écran à l'autre. En cas de refus serveur on revient en arrière et on le
+   *  signale, plutôt que de laisser une coche qui s'évapore au rechargement. */
+  const toggleStep = (id: string) => {
+    if (!sessionId) return;
+    const precedent = checked;
+    const suivant = { ...checked, [id]: !checked[id] };
+    setChecked(suivant);
+    setSaveError(null);
+    void saveRoadmapState(sessionId, suivant).catch(() => {
+      setChecked(precedent);
+      setSaveError("Progression non enregistrée. Reconnectez-vous, puis réessayez.");
+    });
+  };
 
   const roadmap = detail?.roadmap as (Roadmap & { seuil_micro?: number }) | null | undefined;
   const situation = detail
@@ -235,14 +251,19 @@ function ResultatPage() {
             </div>
           </div>
 
-          {/* Progression : où en est l'utilisateur dans sa feuille de route — visualisation
-              seule, la coche se fait depuis la conversation ou le PDF déjà proposés ailleurs. */}
+          {/* Progression : où en est l'utilisateur dans sa feuille de route, et de quoi cocher
+              une étape sur place — c'est l'écran qu'on ouvre pour la parcourir. */}
           {roadmap && (roadmap.etapes?.length ?? 0) > 0 && (
             <div className="mt-6">
               <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground mb-4">
                 02 · Progression du plan de régularisation
               </p>
-              <RoadmapStepper roadmap={roadmap} checked={checked} />
+              <RoadmapStepper roadmap={roadmap} checked={checked} onToggle={toggleStep} />
+              {saveError && (
+                <p role="status" className="mt-3 font-mono text-sm text-destructive">
+                  {saveError}
+                </p>
+              )}
             </div>
           )}
 

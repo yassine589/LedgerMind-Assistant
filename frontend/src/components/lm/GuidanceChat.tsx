@@ -357,16 +357,28 @@ export function GuidanceChat() {
     }
   };
 
-  /** Coche optimiste puis persistance serveur : la progression survit au rechargement. */
+  /** Coche optimiste puis persistance serveur : la progression survit au rechargement.
+   *
+   *  Si le serveur refuse (session expirée le plus souvent), on revient à l'état précédent et on
+   *  le dit : une coche qui s'affiche puis disparaît au rechargement est pire que pas de coche. */
+  const persistChecks = (next: Record<string, boolean>, previous: Record<string, boolean>) => {
+    if (!sessionId) return;
+    void saveRoadmapState(sessionId, next).catch(() => {
+      setChecked(previous);
+      setError("Progression non enregistrée. Reconnectez-vous, puis réessayez.");
+    });
+  };
+
   const toggleStep = (id: string) => {
     const next = { ...checked, [id]: !checked[id] };
     setChecked(next);
-    if (sessionId) void saveRoadmapState(sessionId, next).catch(() => {});
+    persistChecks(next, checked);
   };
 
   const resetChecks = () => {
+    const previous = checked;
     setChecked({});
-    if (sessionId) void saveRoadmapState(sessionId, {}).catch(() => {});
+    persistChecks({}, previous);
   };
 
   const openRoadmap = () => {

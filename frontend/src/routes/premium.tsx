@@ -146,7 +146,7 @@ function Pricing() {
                 Premium
               </Pastille>
               <p className="num mt-6 text-5xl text-ink-foreground">
-                29 €{" "}
+                19 €{" "}
                 <span className="font-sans text-base font-medium text-ink-foreground/60">
                   / mois
                 </span>
